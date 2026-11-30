@@ -516,7 +516,8 @@
        真正的问题不是放不下，是放得下但看不清——让表格横向铺开，
        列宽回到 66px，只在 .grid-frame 里横滑，标题和控件不动。 */
     .grid-frame{margin-bottom:20px;padding:7px;
-      overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+      overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+      scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
     .grid-frame::-webkit-scrollbar{display:none}
     .corner{width:11px;height:11px}
     .grid{min-width:640px;grid-template-columns:56px repeat(7,84px)}
@@ -547,7 +548,9 @@
     /* 手机上允许原生滚动：原来 .course{touch-action:none} 会让手指落在课程块上
        就滚不动。长按 400ms 才进入调课（DRAG_CFG.holdMs），拖拽中由 touchmove
        的 preventDefault 兜住，所以两者不冲突。 */
-    .course{touch-action:pan-x pan-y;-webkit-user-drag:none}
+    /* 选择器要带上 .grid：基础规则 .course{touch-action:none} 写在后面，
+       同权重会把它盖掉（这就是上一版仍然滚不动的原因） */
+    .grid .course{touch-action:pan-x pan-y;-webkit-user-drag:none}
     .course .tc{display:none}
     .course .t{display:none}
     .course.moved::after{top:2px;right:2px;font-size:7px}
