@@ -170,13 +170,16 @@ class PagesArtifactTest(unittest.TestCase):
         saved, semester.COURSES_JSON = semester.COURSES_JSON, demo
         semester._cache.clear()
         saved_link = bs._cli.link_3d
+        saved_pwa = bs._cli.pwa
         bs._cli.link_3d = True          # 线上那份带 3D 入口
+        bs._cli.pwa = True              # 线上那份要可安装（manifest / 图标 link）
         try:
             expected = bs.render(bs.build_data())
         finally:
             semester.COURSES_JSON = saved
             semester._cache.clear()
             bs._cli.link_3d = saved_link
+            bs._cli.pwa = saved_pwa
 
         # DATA 里有几个字段跟「构建当天」绑定（meta.today / currentWeek / weekday，
         # 以及 --date 演示模式写的顶层 today）。这些每天都会变，直接比整串会让

@@ -40,6 +40,9 @@ def parse_args(argv=None):
     p.add_argument('--date', help='把哪天当作今天，YYYY-MM-DD（默认系统日期）')
     p.add_argument('--link-3d', action='store_true', dest='link_3d',
                    help='在页脚加一个指向 3d.html 的入口（只有和 3d.html 同目录时才有意义）')
+    p.add_argument('--pwa', action='store_true',
+                   help='插入 manifest / 图标 <link>，让线上版可安装。'
+                        '单文件产物不要加：那会破坏"零外部引用"这条承诺')
     return p.parse_args(argv)
 
 
@@ -116,6 +119,13 @@ def build_data(today=None, demo=False):
     }
 
 
+
+PWA_LINKS = """
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+"""
+
 def render(payload):
     tpl_path = os.path.join(REPO_ROOT, 'tools', 'single_template.html')
     with open(tpl_path, 'r', encoding='utf-8') as f:
@@ -124,7 +134,12 @@ def render(payload):
     html = tpl.replace('/*__DATA__*/null', blob)
     link = ('<a class="to3d" href="3d.html"><b>3D</b>'
             '<span>档案架<br>视图</span><i>→</i></a>') if _cli.link_3d else ''
-    return html.replace('<!--LINK3D-->', link)
+    html = html.replace('<!--LINK3D-->', link)
+    if _cli.pwa and '<link ' not in html:
+        # 只在托管版插：单文件产物必须零外部引用（tests/unit/test_build_single.py 会查）
+        html = html.replace('<meta name="theme-color" content="#151713">',
+                            '<meta name="theme-color" content="#151713">' + PWA_LINKS)
+    return html
 
 
 def main():

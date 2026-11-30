@@ -183,6 +183,18 @@ def period_time(start_period, end_period, table=None):
 
 # ---------- 查询 ----------
 
+def short_place(location):
+    """把「东校区云海楼208」压成「云海楼208」——只去掉校区。
+
+    手机上一个格子六七十像素宽，全称塞不下（会变成「东校区…」），
+    但只留房间号又不够找教室：楼栋才是第一层信息。
+    """
+    loc = (location or "").strip()
+    if not loc:
+        return ""
+    return re.sub(r"^(?:东|西|南|北)?校区", "", loc).strip() or loc
+
+
 def short_room(location):
     """从「东校区云海楼208」里抠出「208」。
 
@@ -202,6 +214,7 @@ def _entry(course, table=None):
         'teacher': course.get('teacher', ''),
         'location': course.get('location', ''),
         'room': short_room(course.get('location', '')),
+        'place': short_place(course.get('location', '')),
         'day': course.get('day'),
         'startPeriod': course.get('startPeriod'),
         'endPeriod': course.get('endPeriod'),
@@ -267,6 +280,7 @@ def apply_overrides(days, overrides=None, table=None):
             'teacher': o.get('teacher', ''),
             'location': o.get('location', ''),
             'room': o.get('room') or short_room(o.get('location', '')),
+            'place': short_place(o.get('location', '')),
             'day': target['day'],
             'startPeriod': sp,
             'endPeriod': ep,

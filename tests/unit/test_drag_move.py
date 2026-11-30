@@ -42,6 +42,14 @@ class DragTemplateTest(unittest.TestCase):
         tpl, docs = read(TPL), read(DOCS)
         blob = data_blob(docs)
         expected = tpl.replace('/*__DATA__*/null', blob).replace('<!--LINK3D-->', LINK_3D)
+        # 线上那份额外插了 PWA 的 <link>（单文件产物不插，见 test_no_external_resources）
+        expected = expected.replace(
+            '<meta name="theme-color" content="#151713">',
+            '<meta name="theme-color" content="#151713">\n'
+            '<link rel="manifest" href="manifest.webmanifest">\n'
+            '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n'
+            '<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">\n'
+        )
         self.assertEqual(expected.replace('\r\n', '\n'), docs)
 
     def test_no_build_placeholder_left_in_docs(self):
