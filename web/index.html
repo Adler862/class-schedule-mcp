@@ -305,12 +305,17 @@ function addMin(hhmm, mins){
 /* 手机上把周切换条搬到课表后面：窄屏里它在上面会挤掉首屏，
    而桌子里的 WEEK 大数字已经说明了周次，放下面更好用。桌面不动。 */
 function hoistWeekbar(){
+  /* 手机窄屏：整块表头都搬到课表后面，让表格占满首屏。
+     顺序变成 课表 → 周条(‹ › 本周 + 刻度) → 表头(班级 · 存进日历)。
+     桌面端一块都不动。 */
   if (!matchMedia('(max-width:600px)').matches) return;
-  var wb = document.querySelector('.weekbar');
   var gf = document.querySelector('.grid-frame');
-  if (!wb || !gf) return;
-  if (wb.previousElementSibling === gf) return;
+  var wb = document.querySelector('.weekbar');
+  var hd = document.querySelector('header');
+  if (!gf || !wb || !hd) return;
+  if (wb.previousElementSibling === gf) return;   // 已经搬过
   gf.insertAdjacentElement('afterend', wb);
+  wb.insertAdjacentElement('afterend', hd);
 }
 
 function renderGrid(days){

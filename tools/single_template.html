@@ -486,6 +486,11 @@
     .ghost{min-height:34px;padding:6px 8px;gap:5px;font-size:11px}
     .ghost svg{width:14px;height:14px}
     /* 手机：周切换条挪到课表下面（DOM 由脚本搬，见 hoistWeekbar） */
+    /* 窄屏防横向溢出：表格最小宽 650px，别让它把整页撑宽，
+       否则表头右侧的「存进日历」会被顶出屏幕 */
+    body{overflow-x:hidden}
+    header{grid-template-columns:32px minmax(0,1fr) auto;gap:10px}
+    .title h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .weekbar{display:flex;flex-wrap:wrap;align-items:center;
       gap:10px 8px;margin:0 2px 14px}
     /* 刻度尺独占一行，右侧「本周」才不会被挤出屏幕 */
@@ -829,12 +834,17 @@ function addMin(hhmm, mins){
 /* 手机上把周切换条搬到课表后面：窄屏里它在上面会挤掉首屏，
    而桌子里的 WEEK 大数字已经说明了周次，放下面更好用。桌面不动。 */
 function hoistWeekbar(){
+  /* 手机窄屏：整块表头都搬到课表后面，让表格占满首屏。
+     顺序变成 课表 → 周条(‹ › 本周 + 刻度) → 表头(班级 · 存进日历)。
+     桌面端一块都不动。 */
   if (!matchMedia('(max-width:600px)').matches) return;
-  var wb = document.querySelector('.weekbar');
   var gf = document.querySelector('.grid-frame');
-  if (!wb || !gf) return;
-  if (wb.previousElementSibling === gf) return;
+  var wb = document.querySelector('.weekbar');
+  var hd = document.querySelector('header');
+  if (!gf || !wb || !hd) return;
+  if (wb.previousElementSibling === gf) return;   // 已经搬过
   gf.insertAdjacentElement('afterend', wb);
+  wb.insertAdjacentElement('afterend', hd);
 }
 
 function renderGrid(days){
@@ -2096,6 +2106,7 @@ $('#sub').textContent = (DATA.meta.student || '') + ' · 今天' + DAY_NAMES[NOW
 buildWeekTicks();
 showWeek(clampWeek(cw), true);
 updateOvbar();
+hoistWeekbar();
 
 var preset = (location.search.match(/[?&]q=([^&]*)/) || [])[1];
 if (preset){
