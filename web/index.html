@@ -311,10 +311,13 @@ function hoistWeekbar(){
   if (!matchMedia('(max-width:600px)').matches) return;
   var gf = document.querySelector('.grid-frame');
   var wb = document.querySelector('.weekbar');
+  var tk = document.querySelector('.week-ticks');   // 刻度尺是 weekbar 的兄弟节点，不在里面
   var hd = document.querySelector('header');
   if (!gf || !wb || !hd) return;
-  if (wb.previousElementSibling === gf) return;   // 已经搬过
-  gf.insertAdjacentElement('afterend', wb);
+  if (tk && tk.previousElementSibling === gf) return;   // 已经搬过
+  // 顺序：课表 → 两周刻度尺（紧贴表格）→ ‹ › 本周 → 班级/存进日历
+  if (tk) gf.insertAdjacentElement('afterend', tk);
+  (tk || gf).insertAdjacentElement('afterend', wb);
   wb.insertAdjacentElement('afterend', hd);
 }
 
