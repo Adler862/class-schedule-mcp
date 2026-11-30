@@ -520,7 +520,8 @@
       scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
     .grid-frame::-webkit-scrollbar{display:none}
     .corner{width:11px;height:11px}
-    .grid{min-width:640px;grid-template-columns:56px repeat(7,84px)}
+    /* 双指缩放改的是这三个变量，不用 transform——transform 放大会让字发虚 */
+    .grid{grid-template-columns:var(--lab-w,56px) repeat(7,var(--col-w,84px))}
     .ghead{padding:9px 1px 8px;font-size:10px;letter-spacing:0}
     .ghead b{font-size:12px;letter-spacing:0}
     .gt{padding:8px 0 0}
@@ -528,7 +529,7 @@
     .gt b{font-size:9.5px;letter-spacing:0}
     .gt span{font-size:8.5px;letter-spacing:-.2px}
     .gt i{font-size:7.5px}
-    .cell{min-height:112px}
+    .cell{min-height:var(--row-h,112px)}
     .subline{margin:-10px 2px 16px;font-size:11.5px}
     :root{--cb-s:26%; --cb-l:50%; --cb-a:.22}   /* 手机：底色更实、更亮一点 */
     /* 文字水平+垂直都居中：左边框会让内容看起来偏左，靠 text-align 摆正 */
@@ -849,6 +850,55 @@ function addMin(hhmm, mins){
    而桌子里的 WEEK 大数字已经说明了周次，放下面更好用。桌面不动。 */
 /* 手机上把"今天"那一列滚到可视区中间。
    周一/周日会自动被 clamp 贴边——居中做不到时贴边比留白更合理。 */
+/* 双指缩放，只作用在课表上：改列宽/行高/节次列宽三个变量。
+   同时按比例放大，格子的长宽比不变；范围 0.72x–1.55x，双击恢复 1x。 */
+function initPinch(){
+  var frame = document.getElementById('gridFrame');
+  if (!frame) return;
+  var BASE = {col:84, row:112, lab:56};
+  var MIN = 0.72, MAX = 1.55;
+  var pinch = null, zoom = 1, lastTap = 0;
+
+  function apply(k){
+    zoom = Math.max(MIN, Math.min(MAX, k));
+    var col = Math.round(BASE.col * zoom);
+    var row = Math.round(BASE.row * zoom);
+    var lab = Math.round(BASE.lab * Math.min(1.25, zoom));
+    gridEl.style.setProperty('--col-w', col + 'px');
+    gridEl.style.setProperty('--row-h', row + 'px');
+    gridEl.style.setProperty('--lab-w', lab + 'px');
+    gridEl.style.minWidth = (lab + col * 7) + 'px';
+  }
+  function dist(t){
+    var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  frame.addEventListener('touchstart', function(e){
+    if (e.touches.length === 2){
+      pinch = {d0: dist(e.touches), z0: zoom};
+      e.preventDefault();
+    } else if (e.touches.length === 1){
+      // 双击复位
+      var now = Date.now();
+      if (now - lastTap < 320 && zoom !== 1){ apply(1); e.preventDefault(); }
+      lastTap = now;
+    }
+  }, {passive:false});
+
+  frame.addEventListener('touchmove', function(e){
+    if (!pinch || e.touches.length !== 2) return;
+    e.preventDefault();
+    var k = pinch.z0 * (dist(e.touches) / (pinch.d0 || 1));
+    apply(k);
+    if (typeof centerToday === 'function') centerToday();
+  }, {passive:false});
+
+  frame.addEventListener('touchend', function(e){
+    if (e.touches.length < 2) pinch = null;
+  });
+}
+
 function centerToday(){
   if (!matchMedia('(max-width:600px)').matches) return;
   var head = gridEl.querySelector('.ghead.today');
@@ -2141,6 +2191,7 @@ showWeek(clampWeek(cw), true);
 updateOvbar();
 hoistWeekbar();
 centerToday();
+initPinch();
 
 var preset = (location.search.match(/[?&]q=([^&]*)/) || [])[1];
 if (preset){

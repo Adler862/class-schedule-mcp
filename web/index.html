@@ -306,6 +306,55 @@ function addMin(hhmm, mins){
    而桌子里的 WEEK 大数字已经说明了周次，放下面更好用。桌面不动。 */
 /* 手机上把"今天"那一列滚到可视区中间。
    周一/周日会自动被 clamp 贴边——居中做不到时贴边比留白更合理。 */
+/* 双指缩放，只作用在课表上：改列宽/行高/节次列宽三个变量。
+   同时按比例放大，格子的长宽比不变；范围 0.72x–1.55x，双击恢复 1x。 */
+function initPinch(){
+  var frame = document.getElementById('gridFrame');
+  if (!frame) return;
+  var BASE = {col:84, row:112, lab:56};
+  var MIN = 0.72, MAX = 1.55;
+  var pinch = null, zoom = 1, lastTap = 0;
+
+  function apply(k){
+    zoom = Math.max(MIN, Math.min(MAX, k));
+    var col = Math.round(BASE.col * zoom);
+    var row = Math.round(BASE.row * zoom);
+    var lab = Math.round(BASE.lab * Math.min(1.25, zoom));
+    gridEl.style.setProperty('--col-w', col + 'px');
+    gridEl.style.setProperty('--row-h', row + 'px');
+    gridEl.style.setProperty('--lab-w', lab + 'px');
+    gridEl.style.minWidth = (lab + col * 7) + 'px';
+  }
+  function dist(t){
+    var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  frame.addEventListener('touchstart', function(e){
+    if (e.touches.length === 2){
+      pinch = {d0: dist(e.touches), z0: zoom};
+      e.preventDefault();
+    } else if (e.touches.length === 1){
+      // 双击复位
+      var now = Date.now();
+      if (now - lastTap < 320 && zoom !== 1){ apply(1); e.preventDefault(); }
+      lastTap = now;
+    }
+  }, {passive:false});
+
+  frame.addEventListener('touchmove', function(e){
+    if (!pinch || e.touches.length !== 2) return;
+    e.preventDefault();
+    var k = pinch.z0 * (dist(e.touches) / (pinch.d0 || 1));
+    apply(k);
+    if (typeof centerToday === 'function') centerToday();
+  }, {passive:false});
+
+  frame.addEventListener('touchend', function(e){
+    if (e.touches.length < 2) pinch = null;
+  });
+}
+
 function centerToday(){
   if (!matchMedia('(max-width:600px)').matches) return;
   var head = gridEl.querySelector('.ghead.today');
