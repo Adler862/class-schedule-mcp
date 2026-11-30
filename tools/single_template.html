@@ -169,7 +169,7 @@
   .corner.bl{bottom:0;left:0;border-bottom:1px solid;border-left:1px solid}
   .corner.br{right:0;bottom:0;border-right:1px solid;border-bottom:1px solid}
   .grid{
-    display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr));gap:1px;
+    display:grid;grid-template-columns:74px repeat(7,minmax(0,1fr));gap:1px;
     overflow:visible;background:var(--line);border:1px solid var(--line);
     position:relative}
   .grid>*{min-width:0}
@@ -182,7 +182,7 @@
   .ghead.today{border-top-color:var(--fg)}
   .ghead.today b{font-weight:700}
   .gt{
-    padding:10px 2px 0;background:var(--surface);color:var(--faint);
+    padding:10px 0 0;white-space:nowrap;background:var(--surface);color:var(--faint);
     text-align:center;font-size:10px;line-height:1.35;
   }
   .gt b{display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.06em}
@@ -494,7 +494,7 @@
       overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
     .grid-frame::-webkit-scrollbar{display:none}
     .corner{width:11px;height:11px}
-    .grid{min-width:638px;grid-template-columns:50px repeat(7,84px)}
+    .grid{min-width:654px;grid-template-columns:66px repeat(7,84px)}
     .ghead{padding:9px 1px 8px;font-size:10px;letter-spacing:0}
     .ghead b{font-size:12px;letter-spacing:0}
     .gt{padding:8px 0 0}
@@ -800,6 +800,13 @@ function colorOf(name){
 }
 function rowOf(p){ return Math.floor((p - 1) / 2) + 1; }
 
+function addMin(hhmm, mins){
+  if (!hhmm) return '';
+  var p = hhmm.split(':');
+  var d = new Date(2000, 0, 1, parseInt(p[0], 10), parseInt(p[1], 10) + mins);
+  return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+}
+
 function renderGrid(days){
   var grid = $('#grid');
   grid.innerHTML = '';
@@ -825,8 +832,10 @@ function renderGrid(days){
     t.className = 'gt';
     t.dataset.r = String(r);
     var sp = (r - 1) * 2 + 1;
+    var tStart = DATA.periodTimes[String(sp)] || '';
+    var tEnd = addMin(DATA.periodTimes[String(sp + 1)] || tStart, 45);
     t.innerHTML = '<b>' + sp + '-' + (sp + 1) + '</b>'
-                + '<span>' + (DATA.periodTimes[String(sp)] || '') + '</span>';
+                + '<span>' + (tStart && tEnd ? tStart + '–' + tEnd : tStart) + '</span>';
     grid.appendChild(t);
     for (var c = 0; c < 7; c++){
       var cell = document.createElement('div');

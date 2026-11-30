@@ -293,6 +293,13 @@ function colorOf(name){
 
 function rowOf(period){ return Math.floor((period - 1) / 2) + 1; }
 
+function addMin(hhmm, mins){
+  if (!hhmm) return '';
+  var p = hhmm.split(':');
+  var d = new Date(2000, 0, 1, parseInt(p[0], 10), parseInt(p[1], 10) + mins);
+  return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+}
+
 function renderGrid(days){
   const grid = $('#grid');
   grid.innerHTML = '';
