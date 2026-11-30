@@ -1,0 +1,33 @@
+{
+  "name": "课表说 · 离线课表助手",
+  "short_name": "课表说",
+  "description": "基于 MCP 协议的离线课表助手：单文件、不联网、可调课、可问答",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "/class-schedule-mcp/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#151713",
+  "theme_color": "#151713",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "今天有什么课",
+      "short_name": "今天",
+      "url": "./?q=%E4%BB%8A%E5%A4%A9%E5%87%A0%E8%8A%82%E8%AF%BE"
+    },
+    {
+      "name": "三维档案架",
+      "short_name": "3D",
+      "url": "./3d.html"
+    }
+  ]
+}

@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#151713">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="课表说">
@@ -2550,6 +2553,12 @@ hoistWeekbar();
 centerToday();
 initPinch();
 initMobilePlus();
+/* 只有 http(s) 才注册：file:// 下浏览器不允许，也没必要 */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
 
 var preset = (location.search.match(/[?&]q=([^&]*)/) || [])[1];
 if (preset){
