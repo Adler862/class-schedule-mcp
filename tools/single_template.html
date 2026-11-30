@@ -329,6 +329,10 @@
     .course:hover{transform:none}
   }
 
+  .subline{
+    margin:-18px 4px 22px;font-size:12.5px;letter-spacing:.04em;
+    color:var(--faint);line-height:1.6;
+  }
   .cell{min-height:76px;background:var(--surface)}
   .course{
     position:relative;align-self:stretch;display:flex;flex-direction:column;gap:4px;
@@ -490,13 +494,14 @@
       overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
     .grid-frame::-webkit-scrollbar{display:none}
     .corner{width:11px;height:11px}
-    .grid{min-width:700px;grid-template-columns:50px repeat(7,minmax(0,1fr))}
+    .grid{min-width:638px;grid-template-columns:50px repeat(7,84px)}
     .ghead{padding:9px 1px 8px;font-size:10px;letter-spacing:0}
     .ghead b{font-size:12px;letter-spacing:0}
     .gt{padding:8px 0 0}
     .gt b{font-size:10.5px;letter-spacing:0}
     .gt span{font-size:8.5px;letter-spacing:0}
-    .cell{min-height:74px}
+    .cell{min-height:112px}
+    .subline{margin:-10px 2px 16px;font-size:11.5px}
     :root{--cb-s:26%; --cb-l:50%; --cb-a:.22}   /* 手机：底色更实、更亮一点 */
     .course{gap:2px;margin:3px 1px;padding:5px 2px 5px 3px}
     /* 手机头部收敛：目录行是给大屏的，小屏上只占地方 */
@@ -617,7 +622,6 @@
   <div class="title">
     <h1 id="cls">课表</h1>
     <p class="catalogue">TIMETABLE · 2026-2027-1</p>
-    <p id="sub">加载中…</p>
   </div>
   <div class="headacts">
     <button class="themebtn" id="themeBtn" type="button"
@@ -661,6 +665,8 @@
 
   <div class="grid" id="grid"></div>
 </div>
+
+<p class="subline" id="sub">加载中…</p>
 
 <!-- 调课状态栏必须放在课表「下方」：第一次调课时它从 display:none 变成 flex，
      若放在上方会把整张课表往下推三十多像素，看着像课表跳了一下。 -->
