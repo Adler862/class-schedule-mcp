@@ -304,6 +304,21 @@ function addMin(hhmm, mins){
 
 /* 手机上把周切换条搬到课表后面：窄屏里它在上面会挤掉首屏，
    而桌子里的 WEEK 大数字已经说明了周次，放下面更好用。桌面不动。 */
+/* 手机上把"今天"那一列滚到可视区中间。
+   周一/周日会自动被 clamp 贴边——居中做不到时贴边比留白更合理。 */
+function centerToday(){
+  if (!matchMedia('(max-width:600px)').matches) return;
+  var head = gridEl.querySelector('.ghead.today');
+  if (!head) return;
+  var frame = document.getElementById('gridFrame');
+  if (!frame) return;
+  var w = head.offsetWidth || 0;
+  var vw = frame.clientWidth;
+  var target = head.offsetLeft - (vw - w) / 2;
+  var max = frame.scrollWidth - vw;
+  frame.scrollLeft = Math.max(0, Math.min(max, target));
+}
+
 function hoistWeekbar(){
   /* 手机窄屏：整块表头都搬到课表后面，让表格占满首屏。
      顺序变成 课表 → 周条(‹ › 本周 + 刻度) → 表头(班级 · 存进日历)。
@@ -462,6 +477,7 @@ async function loadOverrides(){
     ovs = (await r.json()).overrides || [];
   }catch(e){ ovs = []; }
   updateOvbar();
+  centerToday();
 }
 
 function closeSheet(){

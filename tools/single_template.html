@@ -544,6 +544,10 @@
     /* 窄屏给「楼+教室」：只留房间号找不到教室 */
     .course .m .short{display:none}
     .course .m .place{display:inline}
+    /* 手机上允许原生滚动：原来 .course{touch-action:none} 会让手指落在课程块上
+       就滚不动。长按 400ms 才进入调课（DRAG_CFG.holdMs），拖拽中由 touchmove
+       的 preventDefault 兜住，所以两者不冲突。 */
+    .course{touch-action:pan-x pan-y;-webkit-user-drag:none}
     .course .tc{display:none}
     .course .t{display:none}
     .course.moved::after{top:2px;right:2px;font-size:7px}
@@ -697,7 +701,6 @@
   <div class="grid" id="grid"></div>
 </div>
 
-<p class="subline" id="sub">加载中…</p>
 
 <!-- 调课状态栏必须放在课表「下方」：第一次调课时它从 display:none 变成 flex，
      若放在上方会把整张课表往下推三十多像素，看着像课表跳了一下。 -->
@@ -842,6 +845,21 @@ function addMin(hhmm, mins){
 
 /* 手机上把周切换条搬到课表后面：窄屏里它在上面会挤掉首屏，
    而桌子里的 WEEK 大数字已经说明了周次，放下面更好用。桌面不动。 */
+/* 手机上把"今天"那一列滚到可视区中间。
+   周一/周日会自动被 clamp 贴边——居中做不到时贴边比留白更合理。 */
+function centerToday(){
+  if (!matchMedia('(max-width:600px)').matches) return;
+  var head = gridEl.querySelector('.ghead.today');
+  if (!head) return;
+  var frame = document.getElementById('gridFrame');
+  if (!frame) return;
+  var w = head.offsetWidth || 0;
+  var vw = frame.clientWidth;
+  var target = head.offsetLeft - (vw - w) / 2;
+  var max = frame.scrollWidth - vw;
+  frame.scrollLeft = Math.max(0, Math.min(max, target));
+}
+
 function hoistWeekbar(){
   /* 手机窄屏：整块表头都搬到课表后面，让表格占满首屏。
      顺序变成 课表 → 周条(‹ › 本周 + 刻度) → 表头(班级 · 存进日历)。
@@ -1240,6 +1258,7 @@ function ovTargetOf(name, date, period){
 }
 function refresh(){
   updateOvbar();
+  centerToday();
   showWeek(clampWeek(curWeek || weekOfDate(NOW)), false);
 }
 function updateOvbar(){
@@ -2113,12 +2132,13 @@ applyTheme(document.documentElement.dataset.theme || 'auto');
 
 $('#cls').textContent = DATA.meta.className || '课表';
 var cw = weekOfDate(NOW);
-$('#sub').textContent = (DATA.meta.student || '') + ' · 今天' + DAY_NAMES[NOW.getDay() || 7]
+if ($('#sub')) $('#sub').textContent = (DATA.meta.student || '') + ' · 今天' + DAY_NAMES[NOW.getDay() || 7]
   + ' · 第 ' + clampWeek(cw) + ' 周';
 buildWeekTicks();
 showWeek(clampWeek(cw), true);
 updateOvbar();
 hoistWeekbar();
+centerToday();
 
 var preset = (location.search.match(/[?&]q=([^&]*)/) || [])[1];
 if (preset){
