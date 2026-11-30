@@ -511,13 +511,15 @@
     .cell{min-height:112px}
     .subline{margin:-10px 2px 16px;font-size:11.5px}
     :root{--cb-s:26%; --cb-l:50%; --cb-a:.22}   /* 手机：底色更实、更亮一点 */
-    .course{gap:4px;margin:4px 2px;padding:10px 4px 10px 6px;justify-content:center}
+    /* 文字水平+垂直都居中：左边框会让内容看起来偏左，靠 text-align 摆正 */
+    .course{gap:4px;margin:4px 2px;padding:10px 5px;justify-content:center;
+      align-items:center;text-align:center}
     /* 手机头部收敛：目录行是给大屏的，小屏上只占地方 */
     .catalogue{display:none}
     .weekbar .label b{font-size:26px;vertical-align:-1px}
-    .course .n{font-size:14.5px;line-height:1.35;letter-spacing:0;-webkit-line-clamp:3;font-weight:500}
+    .course .n{font-size:15.5px;line-height:1.35;letter-spacing:0;-webkit-line-clamp:3;font-weight:500}
     .course .m{font-size:11.5px;line-height:1.35;letter-spacing:0;opacity:.95;
-      white-space:normal;word-break:break-all;display:-webkit-box;
+      white-space:normal;word-break:keep-all;overflow-wrap:break-word;display:-webkit-box;
       -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     .course .m .full{display:none}
     /* 窄屏给「楼+教室」：只留房间号找不到教室 */
