@@ -293,6 +293,8 @@ function colorOf(name){
 
 function rowOf(period){ return Math.floor((period - 1) / 2) + 1; }
 
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+
 function addMin(hhmm, mins){
   if (!hhmm) return '';
   var p = hhmm.split(':');

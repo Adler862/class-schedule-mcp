@@ -185,6 +185,11 @@
     padding:10px 0 0;white-space:nowrap;background:var(--surface);color:var(--faint);
     text-align:center;font-size:10px;line-height:1.35;
   }
+  .gt b{display:block;font-weight:400;font-size:10.5px;letter-spacing:.04em;color:var(--muted)}
+  .gt span{display:block;margin-top:2px;font-size:10px;letter-spacing:0;
+           font-variant-numeric:tabular-nums;color:var(--muted)}
+  .gt i{display:block;margin-top:1px;font-size:8.5px;letter-spacing:.02em;
+        font-style:normal;color:var(--faint)}
   .gt b{display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.06em}
   .gt span{display:block;font-size:9px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
   /* ---------- 动效系统 ---------- */
@@ -494,12 +499,14 @@
       overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
     .grid-frame::-webkit-scrollbar{display:none}
     .corner{width:11px;height:11px}
-    .grid{min-width:654px;grid-template-columns:66px repeat(7,84px)}
+    .grid{min-width:666px;grid-template-columns:70px repeat(7,84px)}
     .ghead{padding:9px 1px 8px;font-size:10px;letter-spacing:0}
     .ghead b{font-size:12px;letter-spacing:0}
     .gt{padding:8px 0 0}
-    .gt b{font-size:10.5px;letter-spacing:0}
-    .gt span{font-size:8.5px;letter-spacing:0}
+    .gt{padding:9px 0 0}
+    .gt b{font-size:9.5px;letter-spacing:0}
+    .gt span{font-size:8.5px;letter-spacing:-.2px}
+    .gt i{font-size:7.5px}
     .cell{min-height:112px}
     .subline{margin:-10px 2px 16px;font-size:11.5px}
     :root{--cb-s:26%; --cb-l:50%; --cb-a:.22}   /* 手机：底色更实、更亮一点 */
@@ -800,6 +807,8 @@ function colorOf(name){
 }
 function rowOf(p){ return Math.floor((p - 1) / 2) + 1; }
 
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+
 function addMin(hhmm, mins){
   if (!hhmm) return '';
   var p = hhmm.split(':');
@@ -834,8 +843,10 @@ function renderGrid(days){
     var sp = (r - 1) * 2 + 1;
     var tStart = DATA.periodTimes[String(sp)] || '';
     var tEnd = addMin(DATA.periodTimes[String(sp + 1)] || tStart, 45);
-    t.innerHTML = '<b>' + sp + '-' + (sp + 1) + '</b>'
-                + '<span>' + (tStart && tEnd ? tStart + '–' + tEnd : tStart) + '</span>';
+    var cn = ['一', '二', '三', '四', '五', '六'][r - 1] || String(r);
+    t.innerHTML = '<b>第' + cn + '大节</b>'
+                + '<span>' + (tStart && tEnd ? tStart + '-' + tEnd : tStart) + '</span>'
+                + '<i>' + pad2(sp) + ',' + pad2(sp + 1) + '小节</i>';
     grid.appendChild(t);
     for (var c = 0; c < 7; c++){
       var cell = document.createElement('div');
