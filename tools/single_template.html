@@ -485,7 +485,12 @@
     #sub{font-size:10px;letter-spacing:0}
     .ghost{min-height:34px;padding:6px 8px;gap:5px;font-size:11px}
     .ghost svg{width:14px;height:14px}
-    .weekbar{grid-template-columns:1fr auto;margin-bottom:8px}
+    /* 手机：周切换条挪到课表下面（DOM 由脚本搬，见 hoistWeekbar） */
+    .weekbar{display:flex;flex-wrap:wrap;align-items:center;
+      gap:10px 8px;margin:0 2px 14px}
+    /* 刻度尺独占一行，右侧「本周」才不会被挤出屏幕 */
+    .week-ticks{flex:1 1 100%;order:2;margin-bottom:0}
+    #thisWeek{margin-left:auto;order:1}
     .weeknav{grid-column:1;justify-self:start;gap:6px}
     .weekbar .label{min-width:172px;font-size:12px}
     .weekbar .label b{margin:0 2px;font-size:32px;vertical-align:-2px}
@@ -821,6 +826,17 @@ function addMin(hhmm, mins){
   return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
 }
 
+/* 手机上把周切换条搬到课表后面：窄屏里它在上面会挤掉首屏，
+   而桌子里的 WEEK 大数字已经说明了周次，放下面更好用。桌面不动。 */
+function hoistWeekbar(){
+  if (!matchMedia('(max-width:600px)').matches) return;
+  var wb = document.querySelector('.weekbar');
+  var gf = document.querySelector('.grid-frame');
+  if (!wb || !gf) return;
+  if (wb.previousElementSibling === gf) return;
+  gf.insertAdjacentElement('afterend', wb);
+}
+
 function renderGrid(days){
   var grid = $('#grid');
   grid.innerHTML = '';
@@ -972,6 +988,7 @@ function showWeek(w, animate){
     $('#gridFrame').classList.remove('swapout', 'swapin');
     paintWeek(w, days);
     renderGrid(days);
+    hoistWeekbar();
     return;
   }
 
