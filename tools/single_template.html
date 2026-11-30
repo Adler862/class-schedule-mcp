@@ -169,7 +169,7 @@
   .corner.bl{bottom:0;left:0;border-bottom:1px solid;border-left:1px solid}
   .corner.br{right:0;bottom:0;border-right:1px solid;border-bottom:1px solid}
   .grid{
-    display:grid;grid-template-columns:74px repeat(7,minmax(0,1fr));gap:1px;
+    display:grid;grid-template-columns:58px repeat(7,minmax(0,1fr));gap:1px;
     overflow:visible;background:var(--line);border:1px solid var(--line);
     position:relative}
   .grid>*{min-width:0}
@@ -181,15 +181,16 @@
   .ghead span{display:block;font-variant-numeric:tabular-nums}
   .ghead.today{border-top-color:var(--fg)}
   .ghead.today b{font-weight:700}
+  /* 节次列：一整块垂直居中，别让 112px 的高度空在下面 */
   .gt{
-    padding:10px 0 0;white-space:nowrap;background:var(--surface);color:var(--faint);
-    text-align:center;font-size:10px;line-height:1.35;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    padding:0;white-space:nowrap;background:var(--surface);color:var(--faint);
+    text-align:center;font-size:10px;line-height:1.25;
   }
-  .gt b{display:block;font-weight:400;font-size:10.5px;letter-spacing:.04em;color:var(--muted)}
-  .gt span{display:block;margin-top:2px;font-size:10px;letter-spacing:0;
-           font-variant-numeric:tabular-nums;color:var(--muted)}
-  .gt i{display:block;margin-top:1px;font-size:8.5px;letter-spacing:.02em;
-        font-style:normal;color:var(--faint)}
+  .gt b{font-weight:400;font-size:12px;letter-spacing:.04em;color:var(--muted)}
+  .gt span{font-size:11.5px;letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .gt em{font-style:normal;font-size:11px;line-height:1;color:var(--line-strong);margin:3px 0}
+  .gt i{margin-top:6px;font-size:9px;letter-spacing:.04em;font-style:normal;color:var(--faint)}
   .gt b{display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.06em}
   .gt span{display:block;font-size:9px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
   /* ---------- 动效系统 ---------- */
@@ -499,7 +500,7 @@
       overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
     .grid-frame::-webkit-scrollbar{display:none}
     .corner{width:11px;height:11px}
-    .grid{min-width:666px;grid-template-columns:70px repeat(7,84px)}
+    .grid{min-width:640px;grid-template-columns:56px repeat(7,84px)}
     .ghead{padding:9px 1px 8px;font-size:10px;letter-spacing:0}
     .ghead b{font-size:12px;letter-spacing:0}
     .gt{padding:8px 0 0}
@@ -510,12 +511,14 @@
     .cell{min-height:112px}
     .subline{margin:-10px 2px 16px;font-size:11.5px}
     :root{--cb-s:26%; --cb-l:50%; --cb-a:.22}   /* 手机：底色更实、更亮一点 */
-    .course{gap:2px;margin:3px 1px;padding:5px 2px 5px 3px}
+    .course{gap:4px;margin:4px 2px;padding:10px 4px 10px 6px;justify-content:center}
     /* 手机头部收敛：目录行是给大屏的，小屏上只占地方 */
     .catalogue{display:none}
     .weekbar .label b{font-size:26px;vertical-align:-1px}
-    .course .n{font-size:11.5px;line-height:1.3;letter-spacing:-.2px;-webkit-line-clamp:3}
-    .course .m{font-size:9.5px;line-height:1.35;letter-spacing:0;opacity:.92}
+    .course .n{font-size:14.5px;line-height:1.35;letter-spacing:0;-webkit-line-clamp:3;font-weight:500}
+    .course .m{font-size:11.5px;line-height:1.35;letter-spacing:0;opacity:.95;
+      white-space:normal;word-break:break-all;display:-webkit-box;
+      -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     .course .m .full{display:none}
     /* 窄屏给「楼+教室」：只留房间号找不到教室 */
     .course .m .short{display:none}
@@ -845,7 +848,9 @@ function renderGrid(days){
     var tEnd = addMin(DATA.periodTimes[String(sp + 1)] || tStart, 45);
     var cn = ['一', '二', '三', '四', '五', '六'][r - 1] || String(r);
     t.innerHTML = '<b>第' + cn + '大节</b>'
-                + '<span>' + (tStart && tEnd ? tStart + '-' + tEnd : tStart) + '</span>'
+                + '<span>' + tStart + '</span>'
+                + '<em>|</em>'
+                + '<span>' + (tEnd || '') + '</span>'
                 + '<i>' + pad2(sp) + ',' + pad2(sp + 1) + '小节</i>';
     grid.appendChild(t);
     for (var c = 0; c < 7; c++){
