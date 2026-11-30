@@ -11,7 +11,8 @@
     --bg:#e8e5e1; --surface:#efedea; --fg:#151713; --muted:#6f6c64;
     --faint:#8f8a80; --line:#bdb8ad; --line-strong:#504b41;
     --accent:#a67d48; --selected:#cbb397; --on-ink:#e8e5e1;
-    --cb-a:.09;   /* 课程块底色强度 */
+    --cb-s:18%; --cb-l:45%;   /* 课程块底色：桌面保持原值与 18%/45% 一致 */
+    --cb-a:.06;
   }
   @media (prefers-color-scheme:dark){
     :root{
@@ -19,7 +20,8 @@
       --bg:#151713; --surface:#1d1f1a; --fg:#e8e5e1; --muted:#9a968c;
       --faint:#77766d; --line:#3a3c34; --line-strong:#77766d;
       --accent:#c09a63; --selected:#504b41; --on-ink:#151713;
-    --cb-a:.17;   /* 深色底上 6% 等于没有，抬到 17% 才看得出块 */
+    --cb-s:18%; --cb-l:45%;
+    --cb-a:.06;
     }
   }
   /* 手动主题：__THEME__ 三态里的 light / dark 是显式覆盖，
@@ -30,14 +32,16 @@
     --bg:#e8e5e1; --surface:#efedea; --fg:#151713; --muted:#6f6c64;
     --faint:#8f8a80; --line:#bdb8ad; --line-strong:#504b41;
     --accent:#a67d48; --selected:#cbb397; --on-ink:#e8e5e1;
-    --cb-a:.09;   /* 课程块底色强度 */
+    --cb-s:18%; --cb-l:45%;   /* 课程块底色：桌面保持原值与 18%/45% 一致 */
+    --cb-a:.06;
   }
   html[data-theme="dark"]{
     color-scheme:dark;
     --bg:#151713; --surface:#1d1f1a; --fg:#e8e5e1; --muted:#9a968c;
     --faint:#77766d; --line:#3a3c34; --line-strong:#77766d;
     --accent:#c09a63; --selected:#504b41; --on-ink:#151713;
-    --cb-a:.17;   /* 深色底上 6% 等于没有，抬到 17% 才看得出块 */
+    --cb-s:18%; --cb-l:45%;
+    --cb-a:.06;
   }
   *{box-sizing:border-box;border-radius:0;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
@@ -493,7 +497,7 @@
     .gt b{font-size:10.5px;letter-spacing:0}
     .gt span{font-size:8.5px;letter-spacing:0}
     .cell{min-height:74px}
-    :root{--cb-a:.22}
+    :root{--cb-s:26%; --cb-l:50%; --cb-a:.22}   /* 手机：底色更实、更亮一点 */
     .course{gap:2px;margin:3px 1px;padding:5px 2px 5px 3px}
     /* 手机头部收敛：目录行是给大屏的，小屏上只占地方 */
     .catalogue{display:none}
@@ -785,7 +789,8 @@ function colorOf(name){
   var idx = (DATA.palette && DATA.palette[name]);
   if (typeof idx !== 'number') idx = 0;
   var hue = PALETTE[idx % PALETTE.length];
-  return { border: 'hsl(' + hue + ' 24% 52%)', bg: 'hsl(' + hue + ' 26% 50% / var(--cb-a))' };
+  return { border: 'hsl(' + hue + ' 18% 45%)',
+             bg: 'hsl(' + hue + ' var(--cb-s) var(--cb-l) / var(--cb-a))' };
 }
 function rowOf(p){ return Math.floor((p - 1) / 2) + 1; }
 
